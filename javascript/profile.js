@@ -57,14 +57,14 @@ document.getElementById("profile-form").addEventListener("submit", async (e) => 
 
         url = `${API_URL}/profile/teacher`;
 
-        payload.teacher_name =
+        payload.name =
             document.getElementById("teacher_name").value.trim();
 
-        payload.field1 =
-            document.getElementById("teacher_field1").value.trim();
+        payload.contact_no =
+            document.getElementById("teacher_contact").value.trim();
 
-        payload.field2 =
-            document.getElementById("teacher_field2").value.trim();
+        payload.address =
+            document.getElementById("teacher_address").value.trim();
     }
 
     try {

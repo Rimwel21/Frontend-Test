@@ -23,11 +23,25 @@
         <div>
             <label>Password</label>
             <input type="password" id="password">
+            <button type="button" id="show_password">show</button>
         </div>
 
         <button type="submit">Login</button>
 
     </form>
+
+    <script>
+        const password = document.getElementById("password")
+        document.getElementById("show_password").addEventListener("click",(e)=>{
+            e.preventDefault()
+
+            if(password.type == "password"){
+                password.type = "text"
+            }else{
+                password.type = "password"
+            }
+        })
+    </script>
 
     <script src="javascript/config.js"></script>
     <script src="javascript/login.js"></script>
