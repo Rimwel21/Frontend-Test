@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Portal</title>
+</head>
+<body>
+
+    <h1>Welcome</h1>
+
+    <div>
+
+        <h3>Register</h3>
+
+        <button onclick="goRegister('student')">
+            Student Register
+        </button>
+
+        <button onclick="goRegister('teacher')">
+            Teacher Register
+        </button>
+
+    </div>
+
+    <br>
+
+    <div>
+
+        <h3>Already have account?</h3>
+
+        <button onclick="goLogin('student')">
+            Student Login
+        </button>
+
+        <button onclick="goLogin('teacher')">
+            Teacher Login
+        </button>
+
+    </div>
+
+    <script>
+        function goRegister(role) {
+            localStorage.setItem("selectedRole", role);
+            window.location.href = "register.html";
+        }
+
+        function goLogin(role) {
+            localStorage.setItem("selectedRole", role);
+            window.location.href = "login.html";
+        }
+    </script>
+
+</body>
+</html>
