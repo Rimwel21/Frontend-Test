@@ -21,6 +21,7 @@ if (role === "teacher") {
     teacherFields.style.display = "block";
 }
 
+
 document.getElementById("profile-form").addEventListener("submit", async (e) => {
     e.preventDefault();
 
@@ -77,26 +78,34 @@ document.getElementById("profile-form").addEventListener("submit", async (e) => 
             body: JSON.stringify(payload)
         });
 
-        const data = await response.json();
+       const data = await response.json();
 
-        if (!response.ok) {
 
-            let message = "";
+    if (!response.ok) {
 
-            if (typeof data.detail === "string") {
-                message = data.detail;
-            } else if (Array.isArray(data.detail)) {
-                message = data.detail.map(e => e.msg).join(", ");
-            } else {
-                message = JSON.stringify(data.detail);
-            }
+        let message = "";
 
-            throw new Error(message);
+        if (typeof data.detail === "string") {
+            message = data.detail;
+
+        } else if (Array.isArray(data.detail)) {
+
+            message = data.detail
+                .map(e => e.msg)
+                .join(", ");
+
+        } else {
+
+            message = JSON.stringify(data.detail);
         }
 
-        alert("Profile Saved");
+        throw new Error(message);
+    }
 
-        window.location.href = "dashboard.html";
+
+    alert("Profile Saved");
+
+    window.location.href = "dashboard.html";
 
     } catch (error) {
         console.error(error);

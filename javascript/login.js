@@ -73,9 +73,12 @@ document.getElementById("login-form").addEventListener("submit", async (e) => {
         // =========================
         // REDIRECT LOGIC
         // =========================
-
-        // BOTH GO TO PROFILE FIRST
-        window.location.href = "profile.html";
+        
+        if (data.profile_completed) {
+            window.location.href = "dashboard.html";
+        } else {
+            window.location.href = "profile.html";
+        }
 
     } catch (error) {
         alert(error.message);
