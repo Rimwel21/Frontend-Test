@@ -68,8 +68,21 @@ document.getElementById("register-form").addEventListener("submit", async (e) =>
 
         const data = await response.json();
 
+        console.log(data.detail)
+
         if (!response.ok) {
-            throw new Error(data.detail);
+
+            let message;
+
+            if(Array.isArray(data.detail)){
+                message = data.detail
+                    .map(error => error.msg)
+                    .join(", ")
+            }else{
+                message = data.detail
+            }
+
+            throw new Error(message)
         }
 
         alert("Registration Successful");
