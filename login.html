@@ -2,49 +2,46 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Login</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | ACCESS Learn</title>
+    <link rel="stylesheet" href="css/register.css">
 </head>
 <body>
+    <main class="shell form-shell">
+        <section class="form-card">
+            <a class="back-link" href="index.html">Back home</a>
+            <p class="eyebrow" id="role-label"></p>
+            <h1 id="title">Login</h1>
 
-    <h2 id="title"></h2>
+            <form id="login-form" class="stack">
+                <label id="username-group">
+                    Username
+                    <input type="text" id="username" autocomplete="username" minlength="5" maxlength="50">
+                </label>
 
-    <form id="login-form">
+                <label id="email-group">
+                    Email
+                    <input type="email" id="email" autocomplete="email" minlength="5" maxlength="50">
+                </label>
 
-        <div id="username-group">
-            <label>Username</label>
-            <input type="text" id="username">
-        </div>
+                <label>
+                    Password
+                    <span class="password-line">
+                        <input type="password" id="password" autocomplete="current-password" minlength="8" maxlength="30" required>
+                        <button type="button" class="icon-button" id="show_password">Show</button>
+                    </span>
+                </label>
 
-        <div id="email-group">
-            <label>Email</label>
-            <input type="email" id="email">
-        </div>
+                <p class="status" id="form-status" role="status"></p>
 
-        <div>
-            <label>Password</label>
-            <input type="password" id="password">
-            <button type="button" id="show_password">show</button>
-        </div>
+                <button type="submit" id="submit-btn">Login</button>
+            </form>
 
-        <button type="submit">Login</button>
-
-    </form>
-
-    <script>
-        const password = document.getElementById("password")
-        document.getElementById("show_password").addEventListener("click",(e)=>{
-            e.preventDefault()
-
-            if(password.type == "password"){
-                password.type = "text"
-            }else{
-                password.type = "password"
-            }
-        })
-    </script>
+            <p class="switch-copy">Need an account? <a href="register.html">Create one</a></p>
+        </section>
+    </main>
 
     <script src="javascript/config.js"></script>
     <script src="javascript/login.js"></script>
-
 </body>
 </html>

@@ -6,71 +6,155 @@ if (!role || !token) {
 }
 
 const title = document.getElementById("title");
+const roleLabel = document.getElementById("role-label");
 const studentFields = document.getElementById("student-fields");
 const teacherFields = document.getElementById("teacher-fields");
+const imageInput = document.getElementById("profile_image");
+const imagePreview = document.getElementById("image-preview");
+const submitBtn = document.getElementById("submit-btn");
+let profileExists = false;
+
+title.textContent = `${role === "student" ? "Student" : "Teacher"} Profile Setup`;
+roleLabel.textContent = role;
 
 if (role === "student") {
-    title.textContent = "Student Profile Setup";
-    studentFields.style.display = "block";
-    teacherFields.style.display = "none";
+    studentFields.classList.remove("hidden");
+    teacherFields.classList.add("hidden");
+    document.getElementById("name").required = true;
+    document.getElementById("student_type").required = true;
+} else {
+    studentFields.classList.add("hidden");
+    teacherFields.classList.remove("hidden");
+    document.getElementById("teacher_name").required = true;
+    document.getElementById("teacher_contact").required = true;
+    document.getElementById("teacher_address").required = true;
 }
 
-if (role === "teacher") {
-    title.textContent = "Teacher Profile Setup";
-    studentFields.style.display = "none";
-    teacherFields.style.display = "block";
-}
+imageInput.addEventListener("change", () => {
+    const file = imageInput.files[0];
+    if (!file) {
+        imagePreview.classList.add("hidden");
+        imagePreview.removeAttribute("src");
+        return;
+    }
 
+    imagePreview.src = URL.createObjectURL(file);
+    imagePreview.classList.remove("hidden");
+});
 
-document.getElementById("profile-form").addEventListener("submit", async (e) => {
-    e.preventDefault();
-
-    let url = "";
-    let payload = {
-        name: document.getElementById("name").value.trim()
-    };
-
-    // =========================
-    // STUDENT PROFILE
-    // =========================
+function buildProfilePayload() {
     if (role === "student") {
-
-        url = `${API_URL}/profile/student`;
-
-        payload.student_type =
-            document.getElementById("student_type").value;
-
-        payload.guardians_name =
-            document.getElementById("guardian_name").value.trim();
-
-        payload.guardians_contact_no =
-            document.getElementById("guardian_contact").value.trim();
-
-        payload.address =
-            document.getElementById("address").value.trim();
+        return {
+            name: document.getElementById("name").value.trim(),
+            student_type: document.getElementById("student_type").value,
+            guardians_name: document.getElementById("guardian_name").value.trim() || null,
+            guardians_contact_no: document.getElementById("guardian_contact").value.trim() || null,
+            address: document.getElementById("address").value.trim() || null
+        };
     }
 
-    // =========================
-    // TEACHER PROFILE
-    // =========================
-    if (role === "teacher") {
+    return {
+        name: document.getElementById("teacher_name").value.trim(),
+        contact_no: document.getElementById("teacher_contact").value.trim(),
+        address: document.getElementById("teacher_address").value.trim()
+    };
+}
 
-        url = `${API_URL}/profile/teacher`;
+async function uploadProfileImage() {
+    const file = imageInput.files[0];
+    if (!file) return null;
 
-        payload.name =
-            document.getElementById("teacher_name").value.trim();
+    const formData = new FormData();
+    formData.append("image", file);
 
-        payload.contact_no =
-            document.getElementById("teacher_contact").value.trim();
+    const response = await fetch(`${API_URL}/profile/image/upload`, {
+        method: "PUT",
+        headers: {
+            "Authorization": `Bearer ${token}`
+        },
+        body: formData
+    });
 
-        payload.address =
-            document.getElementById("teacher_address").value.trim();
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(formatApiError(data));
     }
+
+    return data;
+}
+
+async function fetchJson(url) {
+    const response = await fetch(url, {
+        headers: {
+            "Authorization": `Bearer ${token}`
+        }
+    });
+    const data = await response.json().catch(() => null);
+
+    if (!response.ok) {
+        const error = new Error(formatApiError(data));
+        error.status = response.status;
+        throw error;
+    }
+
+    return data;
+}
+
+function fillProfileForm(profileData) {
+    if (role === "student") {
+        document.getElementById("name").value = profileData.name || "";
+        document.getElementById("student_type").value = profileData.student_type || "";
+        document.getElementById("guardian_name").value = profileData.guardians_name || "";
+        document.getElementById("guardian_contact").value = profileData.guardians_contact_no || "";
+        document.getElementById("address").value = profileData.address || "";
+        return;
+    }
+
+    document.getElementById("teacher_name").value = profileData.name || "";
+    document.getElementById("teacher_contact").value = profileData.contact_no || "";
+    document.getElementById("teacher_address").value = profileData.address || "";
+}
+
+async function loadExistingProfile() {
+    try {
+        const profileData = await fetchJson(`${API_URL}/profile/${role}/get_profile`);
+        profileExists = true;
+        fillProfileForm(profileData);
+        localStorage.setItem("profile_data", JSON.stringify(profileData));
+        submitBtn.textContent = "Update profile";
+        showStatus("Existing profile loaded.", "success");
+
+        try {
+            const imageData = await fetchJson(`${API_URL}/profile/image/get_image`);
+            imagePreview.src = imageData.file_url;
+            imagePreview.classList.remove("hidden");
+            localStorage.setItem("profile_image", JSON.stringify(imageData));
+        } catch (error) {
+            if (error.status !== 404) throw error;
+            localStorage.removeItem("profile_image");
+        }
+    } catch (error) {
+        if (error.status !== 404) {
+            showStatus(error.message, "error");
+        }
+    }
+}
+
+document.getElementById("profile-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    showStatus("");
+    setButtonLoading(submitBtn, true, "Save profile");
+
+    const payload = buildProfilePayload();
+    const profileUrl = profileExists
+        ? `${API_URL}/profile/${role}/update`
+        : `${API_URL}/profile/${role}/create`;
+    const profileMethod = profileExists && role === "student" ? "PATCH" : "POST";
 
     try {
-
-        const response = await fetch(url, {
-            method: "POST",
+        const profileResponse = await fetch(profileUrl, {
+            method: profileMethod,
             headers: {
                 "Content-Type": "application/json",
                 "Authorization": `Bearer ${token}`
@@ -78,37 +162,31 @@ document.getElementById("profile-form").addEventListener("submit", async (e) => 
             body: JSON.stringify(payload)
         });
 
-       const data = await response.json();
+        const profileData = await profileResponse.json();
 
-
-    if (!response.ok) {
-
-        let message = "";
-
-        if (typeof data.detail === "string") {
-            message = data.detail;
-
-        } else if (Array.isArray(data.detail)) {
-
-            message = data.detail
-                .map(e => e.msg)
-                .join(", ");
-
-        } else {
-
-            message = JSON.stringify(data.detail);
+        if (!profileResponse.ok) {
+            throw new Error(formatApiError(profileData));
         }
 
-        throw new Error(message);
-    }
+        showStatus("Profile saved. Uploading image if selected...", "success");
+        const imageData = await uploadProfileImage();
 
+        localStorage.setItem("profile_data", JSON.stringify(profileData));
+        profileExists = true;
+        if (imageData) {
+            localStorage.setItem("profile_image", JSON.stringify(imageData));
+        }
 
-    alert("Profile Saved");
+        showStatus("Profile complete. Opening dashboard...", "success");
 
-    window.location.href = "dashboard.html";
-
+        setTimeout(() => {
+            window.location.href = "dashboard.html";
+        }, 700);
     } catch (error) {
-        console.error(error);
-        alert(error.message || "Error saving profile");
+        showStatus(error.message, "error");
+    } finally {
+        setButtonLoading(submitBtn, false, profileExists ? "Update profile" : "Save profile");
     }
 });
+
+loadExistingProfile();

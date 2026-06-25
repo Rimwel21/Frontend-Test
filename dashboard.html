@@ -2,19 +2,89 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | ACCESS Learn</title>
+    <link rel="stylesheet" href="css/register.css">
 </head>
 <body>
+    <main class="dashboard-layout">
+        <aside class="dashboard-sidebar">
+            <div>
+                <h1>ACCESS Learn</h1>
+                <p>LMS Test</p>
+            </div>
 
-    <h1 id="welcome"></h1>
+            <nav class="dashboard-nav" aria-label="Dashboard navigation">
+                <a class="active" href="dashboard.html">Dashboard</a>
+                <a href="profile.html">Profile Setup</a>
+            </nav>
 
-    <span>Hello Users!</span>
+            <small>Frontend-Test</small>
+        </aside>
 
-    <button id="logout-btn">
-        Logout
-    </button>
+        <section class="dashboard-main">
+            <header class="dashboard-topbar">
+                <div>
+                    <p class="eyebrow" id="role-label"></p>
+                    <h2 id="welcome">Dashboard</h2>
+                </div>
 
+                <article class="profile-chip" aria-label="Account profile">
+                    <img id="profile-image" alt="Profile image" class="avatar hidden">
+                    <div id="avatar-fallback" class="avatar fallback">A</div>
+                    <div>
+                        <strong id="profile-name">No profile saved</strong>
+                        <span id="account-identity"></span>
+                    </div>
+                    <button type="button" class="secondary danger-lite hidden" id="delete-image-btn">Delete image</button>
+                    <button type="button" class="secondary" id="logout-btn">Logout</button>
+                </article>
+            </header>
+
+            <section class="dashboard-hero">
+                <div>
+                    <h1 id="dashboard-greeting">Welcome!</h1>
+                    <p>Ready to study?</p>
+                </div>
+            </section>
+
+            <section class="stat-grid" aria-label="Dashboard summary">
+                <article class="stat-card">
+                    <span>1</span>
+                    <p>Profile</p>
+                </article>
+                <article class="stat-card">
+                    <span>0</span>
+                    <p>Modules</p>
+                </article>
+                <article class="stat-card">
+                    <span>0</span>
+                    <p>Quizzes</p>
+                </article>
+                <article class="stat-card">
+                    <span>0</span>
+                    <p>Deadlines</p>
+                </article>
+            </section>
+
+            <section class="dashboard-content">
+                <article class="details-panel">
+                    <h2>Profile Details</h2>
+                    <dl id="profile-details" class="details-list"></dl>
+                    <div class="button-row">
+                        <a class="button-link secondary" href="profile.html">Open profile setup</a>
+                    </div>
+                </article>
+
+                <article class="details-panel">
+                    <h2>Testing Notes</h2>
+                    <p class="panel-copy">This page is only aligned to the current Backend profile and image endpoints.</p>
+                </article>
+            </section>
+        </section>
+    </main>
+
+    <script src="javascript/config.js"></script>
     <script src="javascript/dashboard.js"></script>
-
 </body>
 </html>

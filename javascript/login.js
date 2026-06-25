@@ -1,97 +1,73 @@
-const role = localStorage.getItem("selectedRole");
+const role = getSelectedRole();
 
 if (!role) {
     window.location.href = "index.html";
 }
 
 const title = document.getElementById("title");
+const roleLabel = document.getElementById("role-label");
 const usernameGroup = document.getElementById("username-group");
 const emailGroup = document.getElementById("email-group");
+const submitBtn = document.getElementById("submit-btn");
+
+title.textContent = `${role === "student" ? "Student" : "Teacher"} Login`;
+roleLabel.textContent = role;
 
 if (role === "student") {
-    title.textContent = "Student Login";
-    usernameGroup.style.display = "block";
-    emailGroup.style.display = "none";
+    usernameGroup.classList.remove("hidden");
+    emailGroup.classList.add("hidden");
+    document.getElementById("username").required = true;
+    document.getElementById("email").required = false;
+} else {
+    usernameGroup.classList.add("hidden");
+    emailGroup.classList.remove("hidden");
+    document.getElementById("username").required = false;
+    document.getElementById("email").required = true;
 }
 
-if (role === "teacher") {
-    title.textContent = "Teacher Login";
-    usernameGroup.style.display = "none";
-    emailGroup.style.display = "block";
-}
+togglePassword("show_password", "password");
 
-document.getElementById("login-form").addEventListener("submit", async (e) => {
+document.getElementById("login-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    showStatus("");
+    setButtonLoading(submitBtn, true, "Login");
 
-    e.preventDefault();
-
-    const password = document.getElementById("password").value.trim();
-
-    const payload = { password };
+    const payload = {
+        password: document.getElementById("password").value.trim()
+    };
 
     if (role === "student") {
-
-        const username = document.getElementById("username").value.trim();
-
-        if (!username) return alert("Username is required");
-
-        payload.username = username;
-    }
-
-    if (role === "teacher") {
-
-        const email = document.getElementById("email").value.trim();
-
-        if (!email) return alert("Email is required");
-
-        payload.email = email;
+        payload.username = document.getElementById("username").value.trim();
+    } else {
+        payload.email = document.getElementById("email").value.trim();
     }
 
     try {
-
         const response = await fetch(`${API_URL}/auth/account/login`, {
             method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify(payload)
         });
 
         const data = await response.json();
 
         if (!response.ok) {
-
-            let message;
-
-            if(Array.isArray(data.detail)){
-                message = data.detail
-                    .map(error => error.msg)
-                    .join(", ")
-            }else{
-                message = data.detail
-            }
-
-            throw new Error(message)
+            throw new Error(formatApiError(data));
         }
 
-        // =========================
-        // SAVE TOKEN ONLY
-        // =========================
         localStorage.setItem("access_token", data.access_token);
-
-        // IMPORTANT: keep selectedRole (UI purpose only)
         localStorage.setItem("role", role);
+        localStorage.setItem("selectedRole", role);
+        localStorage.setItem("account_identity", role === "student" ? payload.username : payload.email);
 
-        // =========================
-        // REDIRECT LOGIC
-        // =========================
-        
-        if (data.profile_completed) {
-            window.location.href = "dashboard.html";
-        } else {
-            window.location.href = "profile.html";
-        }
+        showStatus("Login successful. Redirecting...", "success");
 
+        setTimeout(() => {
+            window.location.href = data.profile_completed ? "dashboard.html" : "profile.html";
+        }, 500);
     } catch (error) {
-        alert(error.message);
+        showStatus(error.message, "error");
+    } finally {
+        setButtonLoading(submitBtn, false, "Login");
     }
 });
