@@ -2,7 +2,7 @@ const API_URL = "http://127.0.0.1:8000";
 
 function getSelectedRole() {
     const role = localStorage.getItem("selectedRole") || localStorage.getItem("role");
-    return role === "student" || role === "teacher" ? role : null;
+    return role === "student" || role === "teacher" || role === "admin" ? role : null;
 }
 
 function showStatus(message, type = "info") {

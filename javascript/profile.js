@@ -5,6 +5,10 @@ if (!role || !token) {
     window.location.href = "forbidden.html";
 }
 
+if (role === "admin") {
+    window.location.href = "dashboard.html";
+}
+
 const title = document.getElementById("title");
 const roleLabel = document.getElementById("role-label");
 const studentFields = document.getElementById("student-fields");
@@ -46,7 +50,7 @@ function buildProfilePayload() {
     if (role === "student") {
         return {
             name: document.getElementById("name").value.trim(),
-            student_type: document.getElementById("student_type").value,
+            student_type: document.getElementById("student_type").value || "regular", 
             guardians_name: document.getElementById("guardian_name").value.trim() || null,
             guardians_contact_no: document.getElementById("guardian_contact").value.trim() || null,
             address: document.getElementById("address").value.trim() || null

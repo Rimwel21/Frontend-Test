@@ -9,8 +9,9 @@ const roleLabel = document.getElementById("role-label");
 const usernameGroup = document.getElementById("username-group");
 const emailGroup = document.getElementById("email-group");
 const submitBtn = document.getElementById("submit-btn");
+const registerCopy = document.getElementById("register-copy");
 
-title.textContent = `${role === "student" ? "Student" : "Teacher"} Login`;
+title.textContent = `${role.charAt(0).toUpperCase()}${role.slice(1)} Login`;
 roleLabel.textContent = role;
 
 if (role === "student") {
@@ -23,6 +24,10 @@ if (role === "student") {
     emailGroup.classList.remove("hidden");
     document.getElementById("username").required = false;
     document.getElementById("email").required = true;
+}
+
+if (role === "admin") {
+    registerCopy.classList.add("hidden");
 }
 
 togglePassword("show_password", "password");
@@ -63,7 +68,7 @@ document.getElementById("login-form").addEventListener("submit", async (event) =
         showStatus("Login successful. Redirecting...", "success");
 
         setTimeout(() => {
-            window.location.href = data.profile_completed ? "dashboard.html" : "profile.html";
+            window.location.href = role === "admin" || data.profile_completed ? "dashboard.html" : "profile.html";
         }, 500);
     } catch (error) {
         showStatus(error.message, "error");

@@ -81,6 +81,11 @@ async function fetchJson(url) {
 }
 
 async function loadDashboard() {
+    if (role === "admin") {
+        renderAdminDashboard();
+        return;
+    }
+
     try {
         const profileData = await fetchJson(`${API_URL}/profile/${role}/get_profile`);
         localStorage.setItem("profile_data", JSON.stringify(profileData));
@@ -102,6 +107,21 @@ async function loadDashboard() {
         addDetail("Status", error.message);
         addDetail("Next Step", "Open profile setup to create your profile.");
     }
+}
+
+function renderAdminDashboard() {
+    detailsList.textContent = "";
+    profileName.textContent = "Admin";
+    dashboardGreeting.textContent = "Welcome, Admin!";
+    avatarFallback.textContent = "A";
+    profileImage.classList.add("hidden");
+    avatarFallback.classList.remove("hidden");
+    deleteImageBtn.classList.add("hidden");
+
+    addDetail("Role", "admin");
+    addDetail("Account", identity || "Admin account");
+    addDetail("Profile Setup", "Not required");
+    addDetail("Status", "Logged in directly to dashboard");
 }
 
 async function deleteProfileImage() {
