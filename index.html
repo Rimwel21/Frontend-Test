@@ -7,11 +7,13 @@
     <link rel="stylesheet" href="css/register.css">
 </head>
 <body>
+    <button type="button" class="admin-access" onclick="goLogin('admin')">Admin login</button>
+
     <main class="shell home-shell">
         <section class="hero-panel">
             <p class="eyebrow">ACCESS Learn Portal</p>
             <h1>Choose your account flow</h1>
-            <p class="lead">Register or login as a student or teacher, then complete your profile and upload an image before opening the dashboard. Admin accounts go straight to the dashboard.</p>
+            <p class="lead">Register or login as a student or teacher, then complete your profile and upload an image before opening the dashboard.</p>
         </section>
 
         <section class="choice-grid" aria-label="Account choices">
@@ -35,14 +37,6 @@
                 </div>
             </article>
 
-            <article class="choice-card">
-                <span class="role-badge admin">Admin</span>
-                <h2>Admin Account</h2>
-                <p>Use an existing email-based account that you changed to admin in the database.</p>
-                <div class="button-row">
-                    <button type="button" class="secondary" onclick="goLogin('admin')">Login</button>
-                </div>
-            </article>
         </section>
     </main>
 

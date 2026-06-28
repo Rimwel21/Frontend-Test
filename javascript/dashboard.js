@@ -31,6 +31,19 @@ function addDetail(label, value) {
     detailsList.append(term, description);
 }
 
+function formatGrade(value) {
+    if (!value) return "";
+    return value.replace("grade_", "Grade ");
+}
+
+function formatTeacherGrades(grades) {
+    if (!Array.isArray(grades) || grades.length === 0) return "";
+    return grades
+        .map((grade) => formatGrade(typeof grade === "string" ? grade : grade.grade_level_handles))
+        .filter(Boolean)
+        .join(", ");
+}
+
 function renderProfile(profileData, imageData) {
     detailsList.textContent = "";
     profileName.textContent = profileData.name;
@@ -50,13 +63,18 @@ function renderProfile(profileData, imageData) {
 
     addDetail("Name", profileData.name);
     addDetail("Role", role);
+    addDetail("Age", profileData.age);
+    addDetail("Sex", profileData.sex);
 
     if (role === "student") {
+        addDetail("Grade Level", formatGrade(profileData.grade_level));
+        addDetail("Section", profileData.section);
         addDetail("Student Type", profileData.student_type);
         addDetail("Guardian", profileData.guardians_name);
         addDetail("Guardian Contact", profileData.guardians_contact_no);
         addDetail("Address", profileData.address);
     } else {
+        addDetail("Grade Levels Handled", formatTeacherGrades(profileData.handle_grade_levels));
         addDetail("Contact Number", profileData.contact_no);
         addDetail("Email", profileData.email_address || identity);
         addDetail("Address", profileData.address);

@@ -20,6 +20,38 @@
                     </label>
 
                     <label>
+                        Age
+                        <input type="number" id="age" min="1" max="120">
+                    </label>
+
+                    <label>
+                        Sex
+                        <select id="sex">
+                            <option value="">Select sex</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                        </select>
+                    </label>
+
+                    <label>
+                        Grade Level
+                        <select id="grade_level">
+                            <option value="">Select grade</option>
+                            <option value="grade_1">Grade 1</option>
+                            <option value="grade_2">Grade 2</option>
+                            <option value="grade_3">Grade 3</option>
+                            <option value="grade_4">Grade 4</option>
+                            <option value="grade_5">Grade 5</option>
+                            <option value="grade_6">Grade 6</option>
+                        </select>
+                    </label>
+
+                    <label>
+                        Section
+                        <input type="text" id="section">
+                    </label>
+
+                    <label>
                         Student Type
                         <select id="student_type">
                             <option value="" >Select type</option>
@@ -51,9 +83,51 @@
                     </label>
 
                     <label>
+                        Age
+                        <input type="number" id="teacher_age" min="1" max="120">
+                    </label>
+
+                    <label>
+                        Sex
+                        <select id="teacher_sex">
+                            <option value="">Select sex</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                        </select>
+                    </label>
+
+                    <label>
                         Contact Number
                         <input type="tel" id="teacher_contact">
                     </label>
+
+                    <fieldset class="full checkbox-group">
+                        <legend>Grade Levels Handled</legend>
+                        <label>
+                            <input type="checkbox" name="teacher_grade_levels" value="grade_1">
+                            Grade 1
+                        </label>
+                        <label>
+                            <input type="checkbox" name="teacher_grade_levels" value="grade_2">
+                            Grade 2
+                        </label>
+                        <label>
+                            <input type="checkbox" name="teacher_grade_levels" value="grade_3">
+                            Grade 3
+                        </label>
+                        <label>
+                            <input type="checkbox" name="teacher_grade_levels" value="grade_4">
+                            Grade 4
+                        </label>
+                        <label>
+                            <input type="checkbox" name="teacher_grade_levels" value="grade_5">
+                            Grade 5
+                        </label>
+                        <label>
+                            <input type="checkbox" name="teacher_grade_levels" value="grade_6">
+                            Grade 6
+                        </label>
+                    </fieldset>
 
                     <label class="full">
                         Address

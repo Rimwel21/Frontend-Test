@@ -25,11 +25,17 @@ if (role === "student") {
     studentFields.classList.remove("hidden");
     teacherFields.classList.add("hidden");
     document.getElementById("name").required = true;
+    document.getElementById("age").required = true;
+    document.getElementById("sex").required = true;
+    document.getElementById("grade_level").required = true;
+    document.getElementById("section").required = true;
     document.getElementById("student_type").required = true;
 } else {
     studentFields.classList.add("hidden");
     teacherFields.classList.remove("hidden");
     document.getElementById("teacher_name").required = true;
+    document.getElementById("teacher_age").required = true;
+    document.getElementById("teacher_sex").required = true;
     document.getElementById("teacher_contact").required = true;
     document.getElementById("teacher_address").required = true;
 }
@@ -50,6 +56,10 @@ function buildProfilePayload() {
     if (role === "student") {
         return {
             name: document.getElementById("name").value.trim(),
+            age: Number(document.getElementById("age").value),
+            sex: document.getElementById("sex").value,
+            grade_level: document.getElementById("grade_level").value,
+            section: document.getElementById("section").value.trim(),
             student_type: document.getElementById("student_type").value || "regular", 
             guardians_name: document.getElementById("guardian_name").value.trim() || null,
             guardians_contact_no: document.getElementById("guardian_contact").value.trim() || null,
@@ -59,9 +69,28 @@ function buildProfilePayload() {
 
     return {
         name: document.getElementById("teacher_name").value.trim(),
+        age: Number(document.getElementById("teacher_age").value),
+        sex: document.getElementById("teacher_sex").value,
         contact_no: document.getElementById("teacher_contact").value.trim(),
+        grade_level_handles: getCheckedTeacherGrades(),
         address: document.getElementById("teacher_address").value.trim()
     };
+}
+
+function getCheckedTeacherGrades() {
+    return Array.from(document.querySelectorAll("input[name='teacher_grade_levels']:checked"))
+        .map((checkbox) => checkbox.value);
+}
+
+function setCheckedTeacherGrades(grades) {
+    const selectedGrades = new Set((grades || []).map((grade) => {
+        if (typeof grade === "string") return grade;
+        return grade.grade_level_handles;
+    }));
+
+    document.querySelectorAll("input[name='teacher_grade_levels']").forEach((checkbox) => {
+        checkbox.checked = selectedGrades.has(checkbox.value);
+    });
 }
 
 async function uploadProfileImage() {
@@ -108,6 +137,10 @@ async function fetchJson(url) {
 function fillProfileForm(profileData) {
     if (role === "student") {
         document.getElementById("name").value = profileData.name || "";
+        document.getElementById("age").value = profileData.age || "";
+        document.getElementById("sex").value = profileData.sex || "";
+        document.getElementById("grade_level").value = profileData.grade_level || "";
+        document.getElementById("section").value = profileData.section || "";
         document.getElementById("student_type").value = profileData.student_type || "";
         document.getElementById("guardian_name").value = profileData.guardians_name || "";
         document.getElementById("guardian_contact").value = profileData.guardians_contact_no || "";
@@ -116,7 +149,10 @@ function fillProfileForm(profileData) {
     }
 
     document.getElementById("teacher_name").value = profileData.name || "";
+    document.getElementById("teacher_age").value = profileData.age || "";
+    document.getElementById("teacher_sex").value = profileData.sex || "";
     document.getElementById("teacher_contact").value = profileData.contact_no || "";
+    setCheckedTeacherGrades(profileData.handle_grade_levels);
     document.getElementById("teacher_address").value = profileData.address || "";
 }
 
@@ -150,13 +186,17 @@ document.getElementById("profile-form").addEventListener("submit", async (event)
     showStatus("");
     setButtonLoading(submitBtn, true, "Save profile");
 
-    const payload = buildProfilePayload();
-    const profileUrl = profileExists
-        ? `${API_URL}/profile/${role}/update`
-        : `${API_URL}/profile/${role}/create`;
-    const profileMethod = profileExists && role === "student" ? "PATCH" : "POST";
-
     try {
+        const payload = buildProfilePayload();
+        if (role === "teacher" && payload.grade_level_handles.length === 0) {
+            throw new Error("Select at least one grade level handled.");
+        }
+
+        const profileUrl = profileExists
+            ? `${API_URL}/profile/${role}/update`
+            : `${API_URL}/profile/${role}/create`;
+        const profileMethod = profileExists ? "PATCH" : "POST";
+
         const profileResponse = await fetch(profileUrl, {
             method: profileMethod,
             headers: {

@@ -45,6 +45,24 @@ a {
     align-content: center;
 }
 
+.admin-access {
+    position: fixed;
+    top: 18px;
+    right: 18px;
+    z-index: 10;
+    min-height: 36px;
+    border-color: rgba(15, 118, 110, 0.18);
+    padding: 0 12px;
+    background: rgba(255, 255, 255, 0.78);
+    color: var(--primary-dark);
+    font-size: 0.86rem;
+    box-shadow: 0 8px 20px rgba(24, 32, 47, 0.08);
+}
+
+.admin-access:hover {
+    background: #ffffff;
+}
+
 .hero-panel {
     max-width: 760px;
 }
@@ -214,6 +232,31 @@ textarea {
     background: #ffffff;
     color: var(--text);
     font: inherit;
+}
+
+.checkbox-group {
+    display: grid;
+    gap: 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 14px;
+}
+
+.checkbox-group legend {
+    padding: 0 6px;
+    color: var(--text);
+    font-weight: 800;
+}
+
+.checkbox-group label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+}
+
+.checkbox-group input {
+    width: auto;
 }
 
 textarea {
