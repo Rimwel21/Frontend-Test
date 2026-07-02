@@ -54,17 +54,37 @@ imageInput.addEventListener("change", () => {
 
 function buildProfilePayload() {
     if (role === "student") {
-        return {
+        const payload = {
             name: document.getElementById("name").value.trim(),
             age: Number(document.getElementById("age").value),
             sex: document.getElementById("sex").value,
             grade_level: document.getElementById("grade_level").value,
             section: document.getElementById("section").value.trim(),
-            student_type: document.getElementById("student_type").value || "regular", 
-            guardians_name: document.getElementById("guardian_name").value.trim() || null,
-            guardians_contact_no: document.getElementById("guardian_contact").value.trim() || null,
-            address: document.getElementById("address").value.trim() || null
+            student_type: document.getElementById("student_type").value || "regular"
         };
+
+        const guardianName = document.getElementById("guardian_name").value.trim();
+        if (guardianName) {
+            payload.guardians_name = guardianName;
+        } else if (profileExists) {
+            payload.guardians_name = null;
+        }
+
+        const guardianContact = document.getElementById("guardian_contact").value.trim();
+        if (guardianContact) {
+            payload.guardians_contact_no = guardianContact;
+        } else if (profileExists) {
+            payload.guardians_contact_no = null;
+        }
+
+        const address = document.getElementById("address").value.trim();
+        if (address) {
+            payload.address = address;
+        } else if (profileExists) {
+            payload.address = null;
+        }
+
+        return payload;
     }
 
     return {
@@ -75,6 +95,34 @@ function buildProfilePayload() {
         grade_level_handles: getCheckedTeacherGrades(),
         address: document.getElementById("teacher_address").value.trim()
     };
+}
+
+function validateCapitalized(value, label) {
+    if (!value) {
+        throw new Error(`${label} is required.`);
+    }
+
+    if (!/^[A-Z]/.test(value)) {
+        throw new Error(`${label} must start with an uppercase letter.`);
+    }
+}
+
+function validatePhoneNumber(value, label) {
+    if (!value) {
+        throw new Error(`${label} is required.`);
+    }
+
+    if (!value.startsWith("0")) {
+        throw new Error(`${label} must start with 0.`);
+    }
+
+    if (!/^\d+$/.test(value)) {
+        throw new Error(`${label} must contain only numbers.`);
+    }
+
+    if (value.length !== 11) {
+        throw new Error(`${label} must be exactly 11 digits.`);
+    }
 }
 
 function getCheckedTeacherGrades() {
@@ -188,6 +236,37 @@ document.getElementById("profile-form").addEventListener("submit", async (event)
 
     try {
         const payload = buildProfilePayload();
+
+        if (role === "student") {
+            if (payload.name.length < 5 || payload.name.length > 100) {
+                throw new Error("Student name must be between 5 and 100 characters.");
+            }
+            validateCapitalized(payload.name, "Student name");
+
+            if (payload.guardians_name) {
+                validateCapitalized(payload.guardians_name, "Guardian name");
+            }
+
+            if (payload.guardians_contact_no) {
+                validatePhoneNumber(payload.guardians_contact_no, "Guardian contact");
+            }
+        } else {
+            if (payload.name.length < 5 || payload.name.length > 50) {
+                throw new Error("Teacher name must be between 5 and 50 characters.");
+            }
+            validateCapitalized(payload.name, "Teacher name");
+
+            if (isNaN(payload.age) || payload.age < 18 || payload.age > 100) {
+                throw new Error("Teacher age must be between 18 and 100.");
+            }
+
+            validatePhoneNumber(payload.contact_no, "Contact number");
+
+            if (payload.address.length < 5 || payload.address.length > 150) {
+                throw new Error("Teacher address must be between 5 and 150 characters.");
+            }
+        }
+
         if (role === "teacher" && payload.grade_level_handles.length === 0) {
             throw new Error("Select at least one grade level handled.");
         }

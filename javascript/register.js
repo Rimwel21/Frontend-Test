@@ -32,13 +32,29 @@ document.getElementById("register-form").addEventListener("submit", async (event
     showStatus("");
     setButtonLoading(submitBtn, true, "Create account");
 
+    const password = document.getElementById("password").value.trim();
     const payload = {
-        password: document.getElementById("password").value.trim(),
+        password,
         role
     };
 
     if (role === "student") {
         payload.username = document.getElementById("username").value.trim();
+        if (payload.username.length < 5 || payload.username.length > 50) {
+            showStatus("Username must be between 5 and 50 characters.", "error");
+            setButtonLoading(submitBtn, false, "Create account");
+            return;
+        }
+        if (!/^[A-Z]/.test(payload.username)) {
+            showStatus("Username must start with an uppercase letter.", "error");
+            setButtonLoading(submitBtn, false, "Create account");
+            return;
+        }
+        if (password.toLowerCase() === payload.username.toLowerCase()) {
+            showStatus("Password must not be the same as username.", "error");
+            setButtonLoading(submitBtn, false, "Create account");
+            return;
+        }
     } else {
         payload.email = document.getElementById("email").value.trim();
     }

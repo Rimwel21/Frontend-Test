@@ -37,12 +37,18 @@ document.getElementById("login-form").addEventListener("submit", async (event) =
     showStatus("");
     setButtonLoading(submitBtn, true, "Login");
 
+    const password = document.getElementById("password").value.trim();
     const payload = {
-        password: document.getElementById("password").value.trim()
+        password
     };
 
     if (role === "student") {
         payload.username = document.getElementById("username").value.trim();
+        if (payload.username.length < 5 || payload.username.length > 50) {
+            showStatus("Username must be between 5 and 50 characters.", "error");
+            setButtonLoading(submitBtn, false, "Login");
+            return;
+        }
     } else {
         payload.email = document.getElementById("email").value.trim();
     }
