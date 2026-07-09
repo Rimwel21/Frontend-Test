@@ -28,6 +28,8 @@ if (role === "student") {
 
 if (role === "admin") {
     registerCopy.classList.add("hidden");
+} else if (role === "teacher") {
+    registerCopy.querySelector("a").setAttribute("href", "teacher-register.html");
 }
 
 togglePassword("show_password", "password");

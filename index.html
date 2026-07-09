@@ -30,9 +30,9 @@
             <article class="choice-card">
                 <span class="role-badge teacher">Teacher</span>
                 <h2>Teacher Account</h2>
-                <p>Use an email address to register and login.</p>
+                <p>Verify your email with OTP before creating the account.</p>
                 <div class="button-row">
-                    <button type="button" onclick="goRegister('teacher')">Register</button>
+                    <button type="button" onclick="goTeacherRegister()">Register</button>
                     <button type="button" class="secondary" onclick="goLogin('teacher')">Login</button>
                 </div>
             </article>
@@ -48,6 +48,11 @@
         function goRegister(role) {
             setRole(role);
             window.location.href = "register.html";
+        }
+
+        function goTeacherRegister() {
+            setRole("teacher");
+            window.location.href = "teacher-register.html";
         }
 
         function goLogin(role) {

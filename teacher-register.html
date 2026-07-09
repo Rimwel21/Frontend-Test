@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Register | ACCESS Learn</title>
+    <link rel="stylesheet" href="css/register.css">
+</head>
+<body>
+    <main class="shell form-shell">
+        <section class="form-card">
+            <a class="back-link" href="index.html">Back home</a>
+            <p class="eyebrow">teacher</p>
+            <h1>Teacher Registration</h1>
+
+            <form id="teacher-register-form" class="stack">
+                <div class="stack" id="otp-step">
+                    <label>
+                        Email
+                        <input type="email" id="teacher-email" autocomplete="email" minlength="5" maxlength="50" required>
+                    </label>
+
+                    <button type="button" id="request-otp-btn">Request OTP</button>
+                    <p class="status" id="request-status" role="status"></p>
+                    <p class="status otp-timer" id="otp-timer" role="status"></p>
+
+                    <label>
+                        OTP
+                        <div class="otp-grid" id="otp-grid" aria-label="6 digit otp code">
+                            <input type="text" class="otp-digit" data-otp-digit="0" inputmode="numeric" maxlength="1" disabled aria-label="OTP digit 1">
+                            <input type="text" class="otp-digit" data-otp-digit="1" inputmode="numeric" maxlength="1" disabled aria-label="OTP digit 2">
+                            <input type="text" class="otp-digit" data-otp-digit="2" inputmode="numeric" maxlength="1" disabled aria-label="OTP digit 3">
+                            <input type="text" class="otp-digit" data-otp-digit="3" inputmode="numeric" maxlength="1" disabled aria-label="OTP digit 4">
+                            <input type="text" class="otp-digit" data-otp-digit="4" inputmode="numeric" maxlength="1" disabled aria-label="OTP digit 5">
+                            <input type="text" class="otp-digit" data-otp-digit="5" inputmode="numeric" maxlength="1" disabled aria-label="OTP digit 6">
+                        </div>
+                    </label>
+
+                    <button type="button" id="verify-otp-btn" class="secondary" disabled>Verify OTP</button>
+                    <p class="status" id="verify-status" role="status"></p>
+                </div>
+
+                <div class="stack hidden" id="account-step">
+                    <p class="eyebrow">verified</p>
+                    <label>
+                        Password
+                        <span class="password-line">
+                            <input type="password" id="teacher-password" autocomplete="new-password" minlength="8" maxlength="30" required>
+                            <button type="button" class="icon-button" id="show_password">Show</button>
+                        </span>
+                    </label>
+
+                    <p class="status" id="otp-status" role="status"></p>
+                    <button type="submit" id="submit-btn">Create account</button>
+                </div>
+
+                <p class="status" id="form-status" role="status"></p>
+            </form>
+
+            <p class="switch-copy">Already have an account? <a href="login.html">Go to login</a></p>
+        </section>
+    </main>
+
+    <script src="javascript/config.js"></script>
+    <script src="javascript/teacher-register.js"></script>
+</body>
+</html>

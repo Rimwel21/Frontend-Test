@@ -4,6 +4,10 @@ if (!role) {
     window.location.href = "index.html";
 }
 
+if (role === "teacher") {
+    window.location.href = "teacher-register.html";
+}
+
 const title = document.getElementById("title");
 const roleLabel = document.getElementById("role-label");
 const usernameGroup = document.getElementById("username-group");

@@ -15,6 +15,11 @@ const profileImage = document.getElementById("profile-image");
 const avatarFallback = document.getElementById("avatar-fallback");
 const dashboardGreeting = document.getElementById("dashboard-greeting");
 const deleteImageBtn = document.getElementById("delete-image-btn");
+const adminReviewPanel = document.getElementById("admin-review-panel");
+const adminPendingList = document.getElementById("admin-pending-list");
+const adminQueueSummary = document.getElementById("admin-queue-summary");
+
+// Admin queue properties will be loaded from backend API
 
 roleLabel.textContent = role;
 welcome.textContent = `Welcome, ${role}`;
@@ -30,6 +35,8 @@ function addDetail(label, value) {
     description.textContent = value || "Not provided";
     detailsList.append(term, description);
 }
+
+// Local storage helpers for admin queue removed (moved to real API)
 
 function formatGrade(value) {
     if (!value) return "";
@@ -81,6 +88,126 @@ function renderProfile(profileData, imageData) {
     }
 }
 
+async function renderAdminQueue() {
+    if (!adminPendingList) return;
+
+    adminPendingList.textContent = "";
+
+    if (adminQueueSummary) {
+        adminQueueSummary.textContent = "Loading pending accounts...";
+    }
+
+    try {
+        const pendingAccounts = await fetchJson(`${API_URL}/admin/teachers/pendings`);
+
+        if (adminQueueSummary) {
+            adminQueueSummary.textContent = `Pending: ${pendingAccounts.length}`;
+        }
+
+        if (!Array.isArray(pendingAccounts) || pendingAccounts.length === 0) {
+            const empty = document.createElement("p");
+            empty.className = "queue-empty";
+            empty.textContent = "No pending accounts right now.";
+            adminPendingList.append(empty);
+            return;
+        }
+
+        pendingAccounts.forEach((account) => {
+            const item = document.createElement("article");
+            item.className = "queue-item";
+
+            const head = document.createElement("div");
+            head.className = "queue-head";
+
+            const meta = document.createElement("div");
+            meta.className = "queue-meta";
+            meta.innerHTML = `
+                <strong>${account.email}</strong>
+                <span>ID: ${account.id} | Role: ${account.role}</span>
+            `;
+
+            const badge = document.createElement("span");
+            badge.className = "queue-badge";
+            let displayDate = "Pending review";
+            if (account.created_at) {
+                try {
+                    displayDate = new Date(account.created_at).toLocaleDateString();
+                } catch (e) {
+                    displayDate = account.created_at;
+                }
+            }
+            badge.textContent = displayDate;
+
+            head.append(meta, badge);
+
+            const actions = document.createElement("div");
+            actions.className = "queue-actions";
+
+            const approveBtn = document.createElement("button");
+            approveBtn.type = "button";
+            approveBtn.textContent = "Verify";
+
+            approveBtn.addEventListener("click", async () => {
+                setButtonLoading(approveBtn, true, "Verify");
+                try {
+                    const response = await fetch(`${API_URL}/admin/teachers/${account.id}/approve`, {
+                        method: "PATCH",
+                        headers: {
+                            "Authorization": `Bearer ${token}`
+                        }
+                    });
+                    const data = await response.json().catch(() => null);
+
+                    if (!response.ok) {
+                        throw new Error(formatApiError(data));
+                    }
+
+                    await renderAdminQueue();
+                } catch (error) {
+                    if (adminQueueSummary) {
+                        adminQueueSummary.textContent = `Error: ${error.message}`;
+                    }
+                } finally {
+                    setButtonLoading(approveBtn, false, "Verify");
+                }
+            });
+
+            actions.append(approveBtn);
+            item.append(head, actions);
+            adminPendingList.append(item);
+        });
+    } catch (error) {
+        if (adminQueueSummary) {
+            adminQueueSummary.textContent = `Failed to load queue: ${error.message}`;
+        }
+        const errP = document.createElement("p");
+        errP.className = "queue-empty";
+        errP.textContent = `Error loading queue: ${error.message}`;
+        adminPendingList.append(errP);
+    }
+}
+
+async function renderAdminDashboard() {
+    detailsList.textContent = "";
+    profileName.textContent = "Admin";
+    dashboardGreeting.textContent = "Welcome, Admin!";
+    avatarFallback.textContent = "A";
+    profileImage.classList.add("hidden");
+    avatarFallback.classList.remove("hidden");
+    deleteImageBtn.classList.add("hidden");
+
+    addDetail("Role", "admin");
+    addDetail("Account", identity || "Admin account");
+    addDetail("Profile Setup", "Not required");
+    addDetail("Status", "Logged in directly to dashboard");
+
+    if (adminReviewPanel) {
+        adminReviewPanel.classList.remove("hidden");
+    }
+
+    await renderAdminQueue();
+}
+
 async function fetchJson(url) {
     const response = await fetch(url, {
         headers: {
@@ -100,7 +227,7 @@ async function fetchJson(url) {
 
 async function loadDashboard() {
     if (role === "admin") {
-        renderAdminDashboard();
+        await renderAdminDashboard();
         return;
     }
 
@@ -125,21 +252,6 @@ async function loadDashboard() {
         addDetail("Status", error.message);
         addDetail("Next Step", "Open profile setup to create your profile.");
     }
-}
-
-function renderAdminDashboard() {
-    detailsList.textContent = "";
-    profileName.textContent = "Admin";
-    dashboardGreeting.textContent = "Welcome, Admin!";
-    avatarFallback.textContent = "A";
-    profileImage.classList.add("hidden");
-    avatarFallback.classList.remove("hidden");
-    deleteImageBtn.classList.add("hidden");
-
-    addDetail("Role", "admin");
-    addDetail("Account", identity || "Admin account");
-    addDetail("Profile Setup", "Not required");
-    addDetail("Status", "Logged in directly to dashboard");
 }
 
 async function deleteProfileImage() {
